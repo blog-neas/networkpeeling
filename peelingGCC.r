@@ -62,3 +62,24 @@ peelingGCC <- function(g, type = "directed", attr = "weight"){
               "nets"=nets
   ))
 }
+
+wGCC <- function(G){
+  require(igraph)
+  
+  stopifnot(class(G)=="igraph")
+  stopifnot(is_weighted(G) | !is.null(E(G)$weight))
+  stopifnot(max(E(G)$weight) != 1)
+  
+  peel <- peelingGCC(G)
+  
+  wGCCF_mean <- mean(peel$gccF)
+  wGCCF_wmean <- weighted.mean(peel$gccF, w = peel$n.edges)
+
+  bmat <- get.adjacency(G,attr = NULL, sparse = FALSE)
+  bGCCF <- DirectedClustering::ClustF(bmat,type="directed")$GlobaltotalCC
+
+  return(list("F_mean" = wGCCF_mean, 
+              "F_wmean" = wGCCF_wmean, 
+              "F" = bGCCF,
+              "step" = list("F" = peel$gccF, "n.edges" = peel$n.edges)))
+}
